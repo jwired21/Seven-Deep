@@ -21,6 +21,7 @@ function buildPlaybook(): Playbook {
   state().loadFormation('trips')
   state().setRoute(idOf('Y'), 'in')
   state().setReadOrder(idOf('Y'), 1)
+  state().setPrimary(idOf('Y'), true)
   state().setRoute(idOf('C'), 'hitch')
   state().setDelay(idOf('C'), 1)
   state().flipRoute(idOf('C'))
@@ -49,6 +50,11 @@ describe('export and import', () => {
   it('re-imports an export as exactly the same playbook', () => {
     const playbook = buildPlaybook()
     expect(importPlaybook(exportPlaybook(playbook))).toEqual(playbook)
+  })
+
+  it('keeps the primary route through an export and import', () => {
+    const back = importPlaybook(exportPlaybook(buildPlaybook()))
+    expect(back.plays[0].assignments.filter((a) => a.primary).map((a) => a.playerId)).toEqual(['p-y'])
   })
 
   it('writes a readable file that names the app and the date', () => {

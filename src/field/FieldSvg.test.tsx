@@ -66,7 +66,7 @@ describe('FieldSvg', () => {
   })
 
   it('draws midfield and the offense’s own end zone when they are in view', () => {
-    const mid = render(840, 680, 40)
+    const mid = render(840, 680, 44)
     expect(mid).toContain('data-part="midfield"')
     expect(mid).toContain('MIDFIELD · FIRST DOWN')
 
@@ -79,8 +79,7 @@ describe('FieldSvg', () => {
 
   it('draws the league default field without gaps', () => {
     const svg = render(840, 680, 25, DEFAULT_RULES)
-    expect(svg).toContain('MIDFIELD · FIRST DOWN')
-    expect(svg).toContain('BALL ON THE 25')
+    expect(svg).toContain('BALL ON THE 25 · MIDFIELD')
     expect(svg).not.toContain('NaN')
   })
 
@@ -88,5 +87,23 @@ describe('FieldSvg', () => {
     const svg = render(0, 0)
     expect(svg).not.toContain('NaN')
     expect(svg).not.toContain('data-part')
+  })
+})
+
+describe('ball on the midfield line', () => {
+  const draw = (ballOn: number) => renderToStaticMarkup(<FieldSvg ballOn={ballOn} rules={DEFAULT_RULES} width={880} height={600} />)
+
+  it('shares one label, so nothing is written under the players', () => {
+    const svg = draw(25)
+    expect(svg).toContain('BALL ON THE 25')
+    expect(svg).toContain(' · MIDFIELD')
+    expect(svg).not.toContain('MIDFIELD · FIRST DOWN')
+    expect(svg).toContain('data-part="midfield"')
+  })
+
+  it('keeps the two labels apart anywhere else', () => {
+    const svg = draw(20)
+    expect(svg).toContain('MIDFIELD · FIRST DOWN')
+    expect(svg).not.toContain(' · MIDFIELD<')
   })
 })

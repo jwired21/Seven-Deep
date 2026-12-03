@@ -4,6 +4,7 @@ import { applyFormation, flipFormationName, flipPlayers, FORMATIONS, getFormatio
 import { clampPoint, fieldBounds, lineupBounds, lineupSpot, waypointSpot } from '../geometry/snap'
 import { tidyStroke } from '../geometry/stroke'
 import {
+  adoptPlays,
   duplicatePlay as copyOf,
   MAX_PLAY_NUMBER,
   mirrorPlay as mirrorOf,
@@ -98,6 +99,8 @@ export type EditorState = {
   setDelay(playerId: string, counts: number): void
   /** Where this route sits in the QB's progression. Null takes it out. One player per number. */
   setReadOrder(playerId: string, order: number | null): void
+  /** Marks this player's route or run as the play's primary, drawn in red. One per play. */
+  setPrimary(playerId: string, on: boolean): void
   /** Chooses who the ball is thrown to in playback. Null goes back to the first read. */
   setPassTo(playerId: string | null): void
   /** Removes the assignment in a slot. For a motion, the player's other paths move back to their start. */
@@ -120,6 +123,11 @@ export type EditorState = {
   mirrorPlay(id: string): void
   /** Removes a play. The playbook always keeps at least one. */
   deletePlay(id: string): void
+  /**
+   * Adds copies of plays from a share link, a file, or the starter library, and opens the
+   * first. Returns how many were added.
+   */
+  addPlays(incoming: Play[]): number
   renamePlay(name: string): void
   /** The call number on the wrist coach, 1 to 999. */
   setPlayNumber(number: number): void
@@ -183,6 +191,7 @@ export const useEditor = create<EditorState>()(
       const carryOver = (a: Assignment | undefined, keepRead: boolean) => ({
         ...(a?.delayCounts ? { delayCounts: a.delayCounts } : {}),
         ...(keepRead && a?.readOrder ? { readOrder: a.readOrder } : {}),
+        ...(a?.primary ? { primary: true as const } : {}),
       })
 
       /** Shows a different play, or a new one. Undo history belongs to one play, so it starts over. */
@@ -386,6 +395,21 @@ export const useEditor = create<EditorState>()(
           })
         },
 
+        setPrimary(playerId, on) {
+          const { play } = get()
+          const assignment = getAssignment(play, playerId)
+          if (!assignment || (assignment.kind !== 'route' && assignment.kind !== 'run')) return
+          if (!!assignment.primary === on) return
+          edit({
+            ...play,
+            assignments: play.assignments.map((a) => {
+              // Only one route is the primary: whoever had it gives it up.
+              const { primary: _old, ...rest } = a
+              return a === assignment && on ? { ...rest, primary: true } : rest
+            }),
+          })
+        },
+
         setPassTo(playerId) {
           const { play } = get()
           if ((play.passTo ?? null) === playerId) return
@@ -443,7 +467,7 @@ export const useEditor = create<EditorState>()(
         newPlay() {
           get().stopFreehand()
           const { plays } = get()
-          const blank = blankPlay(plays)
+          const blank = blankPlay(plays, get().rules)
           // The same people are on the field, so the new play keeps their genders.
           const genders = new Map(get().play.players.map((p) => [p.id, p.gender]))
           const fresh = {
@@ -471,13 +495,22 @@ export const useEditor = create<EditorState>()(
           show(mirrored, [...plays, mirrored])
         },
 
+        addPlays(incoming) {
+          if (incoming.length === 0) return 0
+          get().stopFreehand()
+          const { play, plays, rules } = get()
+          const adopted = adoptPlays(incoming, plays, rules, play.players)
+          show(adopted[0], [...plays, ...adopted])
+          return adopted.length
+        },
+
         deletePlay(id) {
           const { play, plays } = get()
           if (!plays.some((p) => p.id === id)) return
           const ordered = sortPlays(plays)
           const remaining = plays.filter((p) => p.id !== id)
           if (remaining.length === 0) {
-            const fresh = blankPlay([])
+            const fresh = blankPlay([], get().rules)
             show(fresh, [fresh])
           } else if (id === play.id) {
             // Open the play that came after the deleted one, or the one before it at the end of the list.

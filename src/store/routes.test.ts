@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { FORMATIONS } from '../formations/formations'
 import { absolutePath, getAssignment } from '../routes/assignments'
+import { PRIMARY_COLOR } from '../model/players'
+import { passTarget } from '../playback/timeline'
+import { routeShapes } from '../routes/routeShapes'
 import { ROUTE_TREE } from '../routes/routeTree'
 import { redo, resetEditor, undo, useEditor } from './editorStore'
 
@@ -215,7 +218,7 @@ describe('freehand routes', () => {
     state().addWaypoint({ x: 40, y: 99 })
     const last = drawn('Z').at(-1)!
     expect(last.x).toBe(20)
-    expect(last.y).toBeCloseTo(12 + state().rules.endZoneDepth, 9)
+    expect(last.y).toBeCloseTo(25 + state().rules.endZoneDepth, 9)
   })
 
   it('undoes one waypoint at a time', () => {
@@ -377,5 +380,56 @@ describe('drawing style', () => {
     state().stopFreehand()
     state().startFreehand(idOf('X'))
     expect(state().drawingStyle).toBe('points')
+  })
+})
+
+describe('primary route', () => {
+  const primaries = () => state().play.assignments.filter((a) => a.primary).map((a) => a.playerId)
+
+  it('marks one route, and moves when another player is made primary', () => {
+    state().setRoute(idOf('X'), 'post')
+    state().setRoute(idOf('Z'), 'corner')
+    state().setPrimary(idOf('X'), true)
+    expect(primaries()).toEqual([idOf('X')])
+    state().setPrimary(idOf('Z'), true)
+    expect(primaries()).toEqual([idOf('Z')])
+    state().setPrimary(idOf('Z'), false)
+    expect(primaries()).toEqual([])
+  })
+
+  it('stays with the player when their route changes, and is one undo step', () => {
+    state().setRoute(idOf('X'), 'post')
+    const steps = history().pastStates.length
+    state().setPrimary(idOf('X'), true)
+    expect(history().pastStates.length).toBe(steps + 1)
+    state().setRoute(idOf('X'), 'whip')
+    expect(route('X')!.primary).toBe(true)
+    state().startFreehand(idOf('X'))
+    expect(route('X')!.primary).toBe(true)
+  })
+
+  it('needs a route or a run to mark', () => {
+    state().setPrimary(idOf('X'), true)
+    expect(primaries()).toEqual([])
+  })
+
+  it('is drawn in red, and everything else in the player’s color', () => {
+    state().setRoute(idOf('X'), 'post')
+    state().setRoute(idOf('Z'), 'corner')
+    state().setPrimary(idOf('X'), true)
+    const t = { toPx: (p: { x: number; y: number }) => p, len: (yd: number) => yd }
+    const { paths } = routeShapes(state().play, t, 1, 1)
+    expect(paths.find((s) => s.player.label === 'X')!.color).toBe(PRIMARY_COLOR)
+    expect(paths.find((s) => s.player.label === 'Z')!.color).toBe(player('Z').color)
+  })
+
+  it('is who the ball goes to in playback, unless a receiver was picked', () => {
+    state().setRoute(idOf('X'), 'post')
+    state().setRoute(idOf('Z'), 'corner')
+    state().setReadOrder(idOf('Z'), 1)
+    state().setPrimary(idOf('X'), true)
+    expect(passTarget(state().play)?.label).toBe('X')
+    state().setPassTo(idOf('Z'))
+    expect(passTarget(state().play)?.label).toBe('Z')
   })
 })

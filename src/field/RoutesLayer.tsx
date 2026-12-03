@@ -69,14 +69,15 @@ export function RoutesLayer({ play, transform: t, drawingFor = null, drawingSlot
             key={`${player.id}-${shape.kind}`}
             data-route={player.label}
             data-kind={shape.kind}
-            stroke={player.color}
+            data-primary={shape.assignment.primary ? 'true' : undefined}
+            stroke={shape.color}
             strokeWidth={shape.width}
           >
             {shape.wait.length > 1 && (
               <path data-part="delay" d={toD(shape.wait)} strokeDasharray={shape.waitDash.join(' ')} />
             )}
             {shape.run.length > 1 && <path d={toD(shape.run)} strokeDasharray={shape.dash?.join(' ')} />}
-            {shape.head && <polygon data-part="arrow" points={toPoints(shape.head)} fill={player.color} stroke="none" />}
+            {shape.head && <polygon data-part="arrow" points={toPoints(shape.head)} fill={shape.color} stroke="none" />}
 
             {shape.setRing && (
               <circle
@@ -107,7 +108,7 @@ export function RoutesLayer({ play, transform: t, drawingFor = null, drawingSlot
                 fontFamily={BODY_FONT}
                 fontSize={labelSize * 1.15}
                 fontWeight={700}
-                fill={player.color}
+                fill={shape.color}
                 stroke="none"
               >
                 {shape.readLabel.text}
@@ -119,7 +120,7 @@ export function RoutesLayer({ play, transform: t, drawingFor = null, drawingSlot
                 // A dot on each clicked waypoint, which sits on the grid, and on the end.
                 // The off-grid points of a hand-drawn line get none.
                 onGrid(t.toYd(p)) || i === points.length - 2 ? (
-                  <circle key={i} cx={p.x} cy={p.y} r={stroke * 1.1} fill={player.color} stroke="none" />
+                  <circle key={i} cx={p.x} cy={p.y} r={stroke * 1.1} fill={shape.color} stroke="none" />
                 ) : null,
               )}
 

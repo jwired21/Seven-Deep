@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { getFormation } from '../formations/formations'
-import { DEFAULT_RULES } from '../model/defaults'
+import { DEFAULT_RULES, midfield } from '../model/defaults'
 import { createPlay, createPlayers, playerId } from '../model/players'
 import type { Assignment, Play } from '../model/types'
 import { absolutePath, getAssignment } from '../routes/assignments'
@@ -224,5 +224,19 @@ describe('flipping through plays', () => {
     expect(swipeStep(-30, 0)).toBe(0)
     expect(swipeStep(-80, 90)).toBe(0)
     expect(swipeStep(0, 200)).toBe(0)
+  })
+})
+
+describe('where a new play starts', () => {
+  it('is midfield: the 25 on the default 50-yard field', () => {
+    expect(midfield(DEFAULT_RULES)).toBe(25)
+    expect(newPlay([]).ballOn).toBe(25)
+  })
+
+  it('follows the field in the rules, on a whole yard', () => {
+    const long = { ...DEFAULT_RULES, fieldLength: 100, endZoneDepth: 10 }
+    expect(newPlay([], long).ballOn).toBe(40)
+    const odd = { ...DEFAULT_RULES, fieldLength: 61, endZoneDepth: 10 }
+    expect(newPlay([], odd).ballOn).toBe(21)
   })
 })

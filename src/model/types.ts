@@ -57,6 +57,8 @@ export type Assignment = {
   delayCounts?: number
   /** 1, 2, 3 for the QB's progression. */
   readOrder?: number
+  /** The primary route or run of the play: drawn in red. At most one per play. */
+  primary?: boolean
   /** playerId, for kind 'handoff'. */
   handoffTo?: string
 }

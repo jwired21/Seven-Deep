@@ -79,13 +79,18 @@ const hasPath = (a: Assignment | undefined): a is Assignment => !!a && a.path.le
 /** The player who takes the snap: the QB, or failing that the first player. */
 export const passerOf = (play: Play): Player | undefined => play.players.find((p) => p.label === 'QB') ?? play.players[0]
 
-/** Who the ball goes to on a pass: the chosen receiver if they have a route, otherwise the first read. */
+/**
+ * Who the ball goes to on a pass: the chosen receiver if they have a route, otherwise the
+ * primary route, otherwise the first read.
+ */
 export function passTarget(play: Play): Player | null {
   const runsRoute = (id: string | undefined) => {
     const a = id ? getAssignment(play, id) : undefined
     return a?.kind === 'route' && a.path.length > 0
   }
   if (runsRoute(play.passTo)) return play.players.find((p) => p.id === play.passTo) ?? null
+  const primary = play.assignments.find((a) => a.kind === 'route' && a.primary && a.path.length > 0)
+  if (primary) return play.players.find((p) => p.id === primary.playerId) ?? null
   const first = play.assignments
     .filter((a) => a.kind === 'route' && a.readOrder && a.path.length > 0)
     .sort((a, b) => a.readOrder! - b.readOrder!)[0]

@@ -1,4 +1,5 @@
 import { arrowHead, lastSegment, pathLength, splitPath, type Vec } from '../geometry/path'
+import { PRIMARY_COLOR } from '../model/players'
 import type { Assignment, AssignmentKind, Play, Player, Point } from '../model/types'
 import { absolutePath, handoffPoint, snapSpot } from './assignments'
 
@@ -17,6 +18,8 @@ export type PathShape = {
   player: Player
   assignment: Assignment
   kind: AssignmentKind
+  /** The screen color of the line: the player's, or red for the primary route. */
+  color: string
   /** Every point of the path, starting where the player starts it. */
   points: Vec[]
   /** Line weight. The first read is heavier. Motion and the QB run are lighter. */
@@ -126,6 +129,7 @@ export function routeShapes(play: Play, t: ToUnits, stroke: number, labelSize: n
       player,
       assignment,
       kind: assignment.kind,
+      color: assignment.primary ? PRIMARY_COLOR : player.color,
       points,
       width,
       wait,

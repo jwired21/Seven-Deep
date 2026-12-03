@@ -12,6 +12,7 @@ import { PlaybackBar } from './playback/PlaybackBar'
 import { resetPlayback, usePlayback } from './playback/playbackStore'
 import { checkPlay } from './rules/checkPlay'
 import { RulesCheck, RulesPanel } from './rules/RulesPanel'
+import { AddPlaysDialog } from './share/AddPlaysDialog'
 import { TracePanel } from './trace/TracePanel'
 import { endCoalescing, redo, undo, useEditor } from './store/editorStore'
 import { Viewer } from './viewer/Viewer'
@@ -67,7 +68,13 @@ export function App() {
   // Wait for the saved playbook, so the default play never flashes up before it.
   if (!hydrated) return <div className="app loading">Loading your playbook…</div>
 
-  if (viewing) return <Viewer />
+  if (viewing)
+    return (
+      <>
+        <Viewer />
+        <AddPlaysDialog />
+      </>
+    )
 
   const selected = play.players.find((p) => p.id === selectedId)
   const warnings = checkPlay(play, rules)
@@ -244,6 +251,7 @@ export function App() {
           <RulesPanel />
         </aside>
       </div>
+      <AddPlaysDialog />
     </div>
   )
 }

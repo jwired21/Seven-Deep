@@ -4,6 +4,7 @@ import { PrintPanel } from '../pdf/PrintPanel'
 import { WristCoachPanel } from '../pdf/WristCoachPanel'
 import { checkPlay } from '../rules/checkPlay'
 import { exportFileName, exportPlaybook, importPlaybook, PlaybookFormatError } from '../storage/playbookFile'
+import { SharePanel } from '../share/SharePanel'
 import { endCoalescing, toPlaybook, useEditor } from '../store/editorStore'
 import { COMMON_TAGS, duplicateNumbers, MAX_PLAY_NUMBER, normalizeTag, searchPlays, tagCounts } from './library'
 
@@ -209,6 +210,8 @@ export function LibraryPanel() {
       <WristCoachPanel />
 
       <PlayerCardsPanel />
+
+      <SharePanel />
 
       <section className="group">
         <h2 className="eyebrow">Backup</h2>

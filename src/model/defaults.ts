@@ -3,7 +3,8 @@ import type { RulesProfile, WristCoachLayout, Yd } from './types'
 /** Snap grid for players and waypoints. */
 export const GRID: Yd = 1
 
-export const DEFAULT_BALL_ON: Yd = 12
+/** Where a new play starts under the default rules: midfield of the 50-yard field. */
+export const DEFAULT_BALL_ON: Yd = 25
 
 const FEET_PER_YARD = 3
 
@@ -42,6 +43,9 @@ export const DEFAULT_RULES: RulesProfile = {
 // Rounded so that thirds of a yard do not leave 49.999999 behind.
 export const playingLength = (rules: RulesProfile): Yd =>
   Math.round((rules.fieldLength - 2 * rules.endZoneDepth) * 1e6) / 1e6
+
+/** Where a new play starts: midfield, on a whole yard so it sits on the ball slider. */
+export const midfield = (rules: RulesProfile): Yd => Math.max(1, Math.round(playingLength(rules) / 2))
 
 /** Fixed ball spots from the rulebook, as yards from the goal line being attacked. */
 export function ballSpots(rules: RulesProfile): { label: string; ballOn: Yd }[] {

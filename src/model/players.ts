@@ -27,6 +27,9 @@ export const POSITION_COLORS: Record<string, string> = {
   H: '#FFB37A',
 }
 
+/** The color of the play's primary route, whoever runs it. */
+export const PRIMARY_COLOR = '#E0242B'
+
 export const playerId = (label: string) => `p-${label.toLowerCase()}`
 
 /** Seven players at the given spots. `spots` must have an entry for every position in LINEUP. */
@@ -45,14 +48,14 @@ export function describeSpot(p: Point): string {
   return `${side}, ${-p.y} yd back`
 }
 
-export function createPlay(formation: string, players: Player[]): Play {
+export function createPlay(formation: string, players: Player[], ballOn: number = DEFAULT_BALL_ON): Play {
   return {
     id: crypto.randomUUID(),
     number: 1,
     name: 'New play',
     formation,
     tags: [],
-    ballOn: DEFAULT_BALL_ON,
+    ballOn,
     players,
     assignments: [],
   }

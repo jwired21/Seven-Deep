@@ -118,6 +118,24 @@ https://docs.google.com/document/d/15JrxewWiQQD0bDb3VIQXrtZ8Fqhrx1SBG2BGPGzXPm4
   its own store and is never saved, exported, printed, shown in view mode, or put in undo.
   While "Move picture" is on it is drawn on top and takes the drag; otherwise it ignores the
   pointer so players stay draggable.
+- A new play starts at midfield: `midfield(rules)` in `src/model/defaults.ts`. A play that
+  already exists keeps the ball where it was saved.
+- The primary route is `primary` on an assignment (a route or a run), at most one per play,
+  set only through `setPrimary()`. `routeShapes()` gives every path a `color`: `PRIMARY_COLOR`
+  for the primary, the player's color otherwise. Screen and PDF both draw from that. In
+  playback the primary is who the ball goes to unless a receiver was picked.
+- Plays only ever join the playbook from outside through `addPlays()`, which uses
+  `adoptPlays()`: copies with new ids and the next call numbers, fitted to this field, with
+  this roster's genders. Three sources feed it, all through the same pick-what-to-add dialog
+  (`offer` in the app store, `AddPlaysDialog`): a share link, a backup file, and the starter
+  library. Import in Backup is the only thing that replaces the playbook.
+- Sharing has no server. A share link is the app's address plus `#share=` and the plays,
+  deflated and base64url-encoded (`src/share/shareLink.ts`). The part after `#` is never sent
+  anywhere. A link is read back through `parsePlaybook()`, so it is checked like a file.
+  `openShareLink()` offers the plays and then clears the address bar.
+- The starter library (`src/library/starterPlays.ts`) is specs, not saved plays: formation
+  plus tree routes, built for the current rules. `starterPlays.test.ts` checks that every
+  one breaks no rule. Keep it to the route tree, with no blocking or picks.
 - Flip and mirror are different. `flipPlayers()` flips a formation's strength: a player whose
   mirror spot is taken by a teammate stays put, so in Empty only the back crosses over.
   `mirrorPlayers()` is the true mirror for whole plays (phase 5), where everyone crosses.
@@ -161,6 +179,7 @@ src/
   viewer/     full-screen view mode for flipping through plays
   playback/   the play worked out in time (pure, tested), the playback clock, and its controls
   trace/      a picture laid on the field to trace over: placement in yards (pure, tested), its layer and panel
+  share/      share links (pure, tested), the share panel, and the dialog for adding plays from elsewhere
   storage/    IndexedDB, autosave, and the JSON export file with its validator
   store/      Zustand editor store; undo and redo through zundo
   field/      SVG field and draggable players (React)
@@ -191,3 +210,7 @@ Folders added by later phases: nothing new.
 - [x] 13. Draw by hand (added by the owner on 2026-11-27; built the same day). While drawing a
   freehand route, run, motion, or QB run, a drag with the mouse or a finger draws curves and
   loops. Still needs trying with a real finger on a phone.
+- [x] 14. Owner's list of 2026-12-03, built the same day: a red primary route, the whip route,
+  share links for a play or the playbook, adding shared plays to your own playbook, a starter
+  library of plays to grab, and new plays starting at midfield. Still needs a real share
+  between two devices, and the add-plays dialog tried on a phone.

@@ -6,6 +6,7 @@ import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'
 import { useApp } from './app/appStore'
 import './index.css'
+import { openShareLink } from './share/openShareLink'
 import { startPersistence } from './storage/persistence'
 import { indexedDbStorage, memoryStorage, type PlaybookStorage } from './storage/playbookStorage'
 import { useEditor } from './store/editorStore'
@@ -42,7 +43,11 @@ async function persist() {
   void navigator.storage?.persist?.().catch(() => {})
 }
 
-void persist()
+// The saved playbook loads first, so plays from a share link are offered beside it.
+void persist().then(() => {
+  void openShareLink()
+  window.addEventListener('hashchange', () => void openShareLink())
+})
 
 // The service worker saves the whole app on the device, so it opens with no signal.
 // It is only built for production, so the dev server always serves fresh code.

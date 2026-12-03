@@ -2,7 +2,7 @@ import { clampPoint, type Bounds } from '../geometry/snap'
 import type { Point, Yd } from '../model/types'
 
 export type RouteId =
-  | 'slant' | 'out' | 'in' | 'hitch' | 'corner' | 'post' | 'go' | 'wheel'
+  | 'slant' | 'out' | 'in' | 'hitch' | 'corner' | 'post' | 'go' | 'wheel' | 'whip'
   | 'dive' | 'offTackle' | 'sweep'
   | 'roll' | 'stepUp'
 
@@ -51,6 +51,8 @@ export const ROUTE_TREE: RouteTemplate[] = (
   { id: 'go', name: 'Go', defaultDepth: 12, minDepth: 1, points: (d) => [los(0, d)] },
   // Out to the flat first, then turn up the sideline.
   { id: 'wheel', name: 'Wheel', defaultDepth: 12, minDepth: 3, points: (d) => [start(3, 0), start(5, 2), los(5, d)] },
+  // Also called a gator: angle in as if running a slant, plant, and whip back out to the sideline.
+  { id: 'whip', name: 'Whip', defaultDepth: 4, minDepth: 2, points: (d) => [los(0, 1), los(-3, d), los(4, d)] },
   ] as Omit<RouteTemplate, 'kind'>[]
 ).map((route) => ({ ...route, kind: 'route' }))
 

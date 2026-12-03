@@ -227,7 +227,7 @@ export function drawPlay(
 
     for (const shape of fadedFirst(paths, (x) => x.player.id)) {
       const dim = faded(shape.player.id)
-      const color = dim ? FADED.line : theme.line(shape.player.color)
+      const color = dim ? FADED.line : theme.line(shape.color)
       if (shape.wait.length > 1) surface.polyline(shape.wait, { color, width: shape.width, dash: shape.waitDash })
       if (shape.run.length > 1) surface.polyline(shape.run, { color, width: shape.width, dash: shape.dash })
       if (shape.head) surface.polygon(shape.head, { fill: color })

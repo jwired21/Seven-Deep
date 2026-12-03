@@ -67,6 +67,7 @@ function assignment(v: unknown, what: string, playerIds: Set<string>): Assignmen
     ...(o.routeFlipped === true ? { routeFlipped: true } : {}),
     ...(typeof o.delayCounts === 'number' ? { delayCounts: num(o.delayCounts, `${what} delay`) } : {}),
     ...(typeof o.readOrder === 'number' ? { readOrder: num(o.readOrder, `${what} read order`) } : {}),
+    ...(o.primary === true ? { primary: true } : {}),
     ...(typeof o.handoffTo === 'string' && playerIds.has(o.handoffTo) ? { handoffTo: o.handoffTo } : {}),
   }
 }

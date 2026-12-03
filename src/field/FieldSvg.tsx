@@ -67,6 +67,8 @@ export function FieldSvg({
   const ownEndZone = m.ownEndZone && t.rectToPx(m.ownEndZone)
   const noRun = m.noRunZone && t.rectToPx(m.noRunZone)
   const ball = t.toPx({ x: 0, y: 0 })
+  // With the ball on the midfield line the two labels would sit on top of the players, so they share one.
+  const atMidfield = m.midfieldY !== null && Math.abs(m.midfieldY) < 1e-6
 
   return (
     <svg
@@ -199,10 +201,10 @@ export function FieldSvg({
             textAnchor="end"
             fill={FIELD_COLORS.scrimmage}
           >
-            BALL ON THE {formatYd(ballOn)}
+            {`BALL ON THE ${formatYd(ballOn)}${atMidfield ? ' · MIDFIELD' : ''}`}
           </text>
 
-          {m.midfieldY !== null && (
+          {m.midfieldY !== null && !atMidfield && (
             <text
               x={right - pad}
               y={yPx(m.midfieldY) + pad * 0.6}

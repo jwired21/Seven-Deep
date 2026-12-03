@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { PRIMARY_COLOR } from '../model/players'
 import type { Assignment, Player } from '../model/types'
 import { getAssignment, snapSpot, type Slot } from '../routes/assignments'
 import {
@@ -157,7 +158,7 @@ export function RoutePanel({ player }: { player: Player }) {
   const play = useEditor((s) => s.play)
   const rules = useEditor((s) => s.rules)
   const drawingMotion = useEditor((s) => s.drawingFor === player.id && s.drawingSlot === 'motion')
-  const { setDelay, setReadOrder, clearRoute, setHandoff, startFreehand, stopFreehand } = useEditor.getState()
+  const { setDelay, setReadOrder, setPrimary, clearRoute, setHandoff, startFreehand, stopFreehand } = useEditor.getState()
 
   const main = getAssignment(play, player.id)
   const motion = getAssignment(play, player.id, 'motion')
@@ -177,6 +178,21 @@ export function RoutePanel({ player }: { player: Player }) {
       onLess={delay > 0 ? () => setDelay(player.id, delay - 1) : undefined}
       onMore={delay < MAX_DELAY_COUNTS ? () => setDelay(player.id, delay + 1) : undefined}
     />
+  )
+
+  const primaryToggle = hasPath && (
+    <div className="row">
+      <span>Primary route</span>
+      <button
+        type="button"
+        className="chip-button wide"
+        aria-pressed={!!main?.primary}
+        style={main?.primary ? { background: PRIMARY_COLOR, color: '#FFFFFF', borderColor: PRIMARY_COLOR, fontWeight: 600 } : undefined}
+        onClick={() => setPrimary(player.id, !main?.primary)}
+      >
+        {main?.primary ? 'Red: on' : 'Make it red'}
+      </button>
+    </div>
   )
 
   const clear = (slot: Slot, label: string) => (
@@ -209,12 +225,14 @@ export function RoutePanel({ player }: { player: Player }) {
             </span>
           </div>
         )}
+        {primaryToggle}
         {clear('main', 'Clear route')}
       </PathPicker>
 
       <PathPicker title="Run" player={player} templates={RUN_PATHS} assignment={main} freehand="run" slot="main">
         {main && <TemplateSettings player={player} assignment={main} slot="main" />}
         {delayStepper}
+        {primaryToggle}
         {clear('main', 'Clear run')}
       </PathPicker>
 

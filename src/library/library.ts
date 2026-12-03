@@ -1,6 +1,8 @@
 import { flipFormationName, FORMATIONS, mirrorPlayers } from '../formations/formations'
+import { DEFAULT_RULES, midfield } from '../model/defaults'
 import { createPlay, createPlayers } from '../model/players'
-import type { Play, RulesProfile } from '../model/types'
+import type { Play, Player, RulesProfile } from '../model/types'
+import { fitPlayToRules } from '../rules/rules'
 import { refitRoutes, snapSpot } from '../routes/assignments'
 import { isTreeRoute } from '../routes/routeTree'
 
@@ -18,10 +20,13 @@ export const sortPlays = (plays: Play[]): Play[] => [...plays].sort((a, b) => a.
 export const nextPlayNumber = (plays: Play[]): number =>
   Math.min(MAX_PLAY_NUMBER, plays.reduce((max, p) => Math.max(max, p.number), 0) + 1)
 
-/** A blank play in the first formation, with the next call number. */
-export function newPlay(plays: Play[]): Play {
+/** A blank play in the first formation, at midfield, with the next call number. */
+export function newPlay(plays: Play[], rules: RulesProfile = DEFAULT_RULES): Play {
   const formation = FORMATIONS[0]
-  return { ...createPlay(formation.name, createPlayers(formation.spots)), number: nextPlayNumber(plays) }
+  return {
+    ...createPlay(formation.name, createPlayers(formation.spots), midfield(rules)),
+    number: nextPlayNumber(plays),
+  }
 }
 
 /** An independent copy with its own id and the next call number. */
@@ -59,6 +64,32 @@ export function mirrorPlay(play: Play, plays: Play[], rules: RulesProfile): Play
   }
   // Freehand paths and motion flip here. Template paths are rebuilt from their new side.
   return refitRoutes(mirrored, rules, new Set(mirrored.players.map((p) => p.id)))
+}
+
+/**
+ * Plays from somewhere else (a share link, a file, the starter library) made ready to join
+ * this playbook: each is an independent copy with its own id and the next free call number,
+ * fitted to this playbook's field. Genders are a fact about this team's roster, so the
+ * copies take them from `roster` and drop whatever the sender had.
+ */
+export function adoptPlays(incoming: Play[], plays: Play[], rules: RulesProfile, roster: Player[] = []): Play[] {
+  const genders = new Map(roster.map((p) => [p.id, p.gender]))
+  const adopted: Play[] = []
+  for (const source of incoming) {
+    const { mirroredFrom: _dropped, ...copy } = structuredClone(source)
+    const players = copy.players.map((player) => {
+      const { gender: _theirs, ...rest } = player
+      const gender = genders.get(player.id)
+      return gender ? { ...rest, gender } : rest
+    })
+    adopted.push(
+      fitPlayToRules(
+        { ...copy, id: crypto.randomUUID(), number: nextPlayNumber([...plays, ...adopted]), players },
+        rules,
+      ),
+    )
+  }
+  return adopted
 }
 
 /** Every tag in use, in alphabetical order, with how many plays carry it. */

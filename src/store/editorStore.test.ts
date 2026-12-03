@@ -103,7 +103,7 @@ describe('editor store', () => {
     for (const yd of [13, 14, 15, 16, 20]) state().setBallOn(yd)
     expect(history().pastStates).toHaveLength(1)
     undo()
-    expect(state().play.ballOn).toBe(12)
+    expect(state().play.ballOn).toBe(25)
   })
 
   it('starts a new undo step after the slider is released', () => {
@@ -113,7 +113,7 @@ describe('editor store', () => {
     undo()
     expect(state().play.ballOn).toBe(20)
     undo()
-    expect(state().play.ballOn).toBe(12)
+    expect(state().play.ballOn).toBe(25)
   })
 
   it('does not merge a ball move into an earlier one when a player moved in between', () => {

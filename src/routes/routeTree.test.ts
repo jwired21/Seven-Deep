@@ -9,8 +9,8 @@ const bounds = fieldBounds(12, DEFAULT_RULES)
 const end = (path: { x: number; y: number }[]) => path[path.length - 1]
 
 describe('route tree', () => {
-  it('has the eight routes from the brief', () => {
-    expect(ROUTE_TREE.map((r) => r.id)).toEqual(['slant', 'out', 'in', 'hitch', 'corner', 'post', 'go', 'wheel'])
+  it('has the eight routes from the brief, plus the whip', () => {
+    expect(ROUTE_TREE.map((r) => r.id)).toEqual(['slant', 'out', 'in', 'hitch', 'corner', 'post', 'go', 'wheel', 'whip'])
   })
 
   it('lets every player in every formation run every route, center included', () => {
@@ -127,5 +127,29 @@ describe('buildRoute', () => {
       const keys = path.map((p) => `${p.x},${p.y}`)
       expect(keys.every((k, i) => k !== keys[i - 1])).toBe(true)
     }
+  })
+})
+
+describe('whip', () => {
+  // A receiver 8 yd right of the ball, a yard off the line.
+  const start = { x: 8, y: -1 }
+
+  it('angles in to its depth, then whips back out to the sideline', () => {
+    const path = buildRoute('whip', start).map((p) => ({ x: start.x + p.x, y: start.y + p.y }))
+    expect(path).toEqual([
+      { x: 8, y: 1 },
+      { x: 5, y: 4 },
+      { x: 12, y: 4 },
+    ])
+  })
+
+  it('mirrors for a receiver on the left, and takes a depth', () => {
+    const left = { x: -8, y: -1 }
+    const path = buildRoute('whip', left, { depth: 6 }).map((p) => ({ x: left.x + p.x, y: left.y + p.y }))
+    expect(path).toEqual([
+      { x: -8, y: 1 },
+      { x: -5, y: 6 },
+      { x: -12, y: 6 },
+    ])
   })
 })
